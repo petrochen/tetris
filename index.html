@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tetris">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0d1a">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <title>Tetris</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='0' y='0' width='8' height='4' fill='%2300f0f0'/><rect x='4' y='4' width='4' height='4' fill='%2300f0f0'/><rect x='8' y='4' width='4' height='8' fill='%23f0a000'/><rect x='0' y='8' width='8' height='4' fill='%23a000f0'/><rect x='4' y='12' width='8' height='4' fill='%2300f000'/></svg>">
 <style>
@@ -199,15 +204,72 @@ canvas#next-canvas, canvas#hold-canvas {
 }
 
 #overlay .final-score {
-  font-size: 28px;
+  font-size: 42px;
   color: #e94560;
   font-weight: bold;
+  text-shadow: 0 0 20px rgba(233,69,96,0.5);
+}
+
+#overlay .score-label {
+  font-size: 12px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: -12px;
 }
 
 #overlay .best-info {
   font-size: 16px;
   color: #0ff;
 }
+
+#level-selector {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+#level-display {
+  font-size: 22px;
+  color: #0ff;
+  min-width: 80px;
+  text-align: center;
+  letter-spacing: 2px;
+}
+
+.sel-btn {
+  background: #16213e;
+  border: 2px solid #0f3460;
+  color: #0ff;
+  font-family: 'Courier New', monospace;
+  font-size: 24px;
+  width: 44px; height: 44px;
+  border-radius: 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sel-btn:active { background: #0f3460; }
+
+#overlay-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+#change-level-btn {
+  background: transparent;
+  border: 1px solid #333;
+  color: #666;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  padding: 8px 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  letter-spacing: 1px;
+}
+#change-level-btn:active { border-color: #0ff; color: #0ff; }
 
 #controls-hint {
   display: flex;
@@ -325,10 +387,19 @@ canvas#next-canvas, canvas#hold-canvas {
 <div id="overlay">
   <h1>TETRIS</h1>
   <div class="sub" id="overlay-msg">Classic block puzzle</div>
+  <div class="score-label hidden" id="score-label">Score</div>
   <div class="final-score hidden" id="final-score"></div>
   <div class="best-info" id="overlay-best"></div>
+  <div id="level-selector">
+    <button class="sel-btn" id="level-minus">−</button>
+    <div id="level-display">LEVEL 1</div>
+    <button class="sel-btn" id="level-plus">+</button>
+  </div>
   <div id="controls-hint"></div>
-  <button id="start-btn">START</button>
+  <div id="overlay-actions">
+    <button id="start-btn">START</button>
+    <button id="change-level-btn" class="hidden">CHANGE LEVEL</button>
+  </div>
 </div>
 
 <script>
@@ -504,6 +575,18 @@ let onGround = false;     // piece is touching ground but not yet locked
 
 let bestScore = parseInt(localStorage.getItem('tetris-best') || '0');
 document.getElementById('best-val').textContent = bestScore;
+
+let startLevel = 1;
+
+function setStartLevel(l) {
+  startLevel = Math.max(1, Math.min(15, l));
+  document.getElementById('level-display').textContent = 'LEVEL ' + startLevel;
+}
+
+document.getElementById('level-minus').addEventListener('click', () => setStartLevel(startLevel - 1));
+document.getElementById('level-minus').addEventListener('touchstart', (e) => { e.preventDefault(); setStartLevel(startLevel - 1); }, { passive: false });
+document.getElementById('level-plus').addEventListener('click', () => setStartLevel(startLevel + 1));
+document.getElementById('level-plus').addEventListener('touchstart', (e) => { e.preventDefault(); setStartLevel(startLevel + 1); }, { passive: false });
 
 function vibrate(ms) {
   if (navigator.vibrate) navigator.vibrate(ms);
@@ -1200,10 +1283,17 @@ function gameLoop(time) {
 const overlay = document.getElementById('overlay');
 const overlayMsg = document.getElementById('overlay-msg');
 const finalScore = document.getElementById('final-score');
+const scoreLabel = document.getElementById('score-label');
 const startBtn = document.getElementById('start-btn');
+const changeLevelBtn = document.getElementById('change-level-btn');
+const levelSelector = document.getElementById('level-selector');
 
 function isMobile() {
   return 'ontouchstart' in window && window.innerWidth < 768;
+}
+
+function showLevelSelector(show) {
+  levelSelector.style.display = show ? 'flex' : 'none';
 }
 
 function showOverlay(isGameOver) {
@@ -1212,16 +1302,29 @@ function showOverlay(isGameOver) {
   const overlayBest = document.getElementById('overlay-best');
   const hint = document.getElementById('controls-hint');
   if (isGameOver) {
-    overlayMsg.textContent = 'Game Over';
-    finalScore.textContent = `Score: ${score}`;
+    overlayMsg.textContent = 'GAME OVER';
+    scoreLabel.classList.remove('hidden');
+    finalScore.textContent = score;
     finalScore.classList.remove('hidden');
-    overlayBest.textContent = bestScore > 0 ? `Best: ${bestScore}` : '';
+    overlayBest.textContent = score >= bestScore && bestScore > 0 ? 'NEW BEST!' : (bestScore > 0 ? `Best: ${bestScore}` : '');
     hint.innerHTML = '';
-    startBtn.textContent = 'PLAY AGAIN';
+    showLevelSelector(false);
+    // Hide buttons for 2 seconds to prevent accidental restart
+    startBtn.classList.add('hidden');
+    changeLevelBtn.classList.add('hidden');
+    setTimeout(() => {
+      startBtn.textContent = 'PLAY AGAIN';
+      startBtn.classList.remove('hidden');
+      changeLevelBtn.classList.remove('hidden');
+    }, 2000);
   } else {
     overlayMsg.textContent = 'Classic block puzzle';
+    scoreLabel.classList.add('hidden');
     finalScore.classList.add('hidden');
     overlayBest.textContent = bestScore > 0 ? `Best: ${bestScore}` : '';
+    showLevelSelector(true);
+    startBtn.classList.remove('hidden');
+    changeLevelBtn.classList.add('hidden');
     if (isMobile()) {
       hint.innerHTML = '';
     } else {
@@ -1241,9 +1344,12 @@ function showOverlay(isGameOver) {
   }
 }
 
+changeLevelBtn.addEventListener('click', () => showLevelSelector(true));
+changeLevelBtn.addEventListener('touchstart', (e) => { e.preventDefault(); showLevelSelector(true); }, { passive: false });
+
 function startGame() {
   initBoard();
-  score = 0; level = 1; lines = 0;
+  score = 0; level = startLevel; lines = (startLevel - 1) * 10;
   gameOver = false; paused = false;
   dropTimer = 0; bag = [];
   clearing = false; animatingRows = []; animSweep = 0;
@@ -1400,6 +1506,11 @@ document.addEventListener('touchmove', (e) => {
     e.preventDefault();
   }
 }, { passive: false });
+
+// ===== Service Worker (PWA) =====
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
 </script>
 
 </body>

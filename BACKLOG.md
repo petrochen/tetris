@@ -58,7 +58,7 @@ Seeing upcoming pieces is essential for planning on levels 5+.
 
 ### [PWA-1] Progressive Web App
 
-**Status:** TODO
+**Status:** DONE
 Add web app manifest + service worker so the game can be installed on iOS/Android
 home screen like a native app. No browser chrome, works offline.
 
@@ -73,7 +73,7 @@ home screen like a native app. No browser chrome, works offline.
 
 ### [LEVEL-1] Starting level selection
 
-**Status:** TODO
+**Status:** DONE
 Always starting at level 1 is frustrating for experienced players. Add a level
 selector on the start screen (0–9 or 0–19).
 
@@ -95,7 +95,7 @@ controls right (or board center, controls on both sides).
 
 ### [UX-1] Game Over screen improvements
 
-**Status:** TODO
+**Status:** DONE
 After game over only "PLAY AGAIN" is shown. No way to change level or just
 sit on the score screen.
 
