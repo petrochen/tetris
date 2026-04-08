@@ -8,7 +8,7 @@ Live: https://tetris.petrochenko.info
 
 ### [CTR-1] Fix mobile controls ergonomics
 
-**Status:** TODO → IN PROGRESS
+**Status:** DONE
 Thumbs rest at the bottom of the screen. Currently ← → are in the top row,
 requiring upward reach during the whole game. Soft drop (rarely used) occupies
 the comfortable bottom position. Must be inverted: ← → and Rotate at bottom,
@@ -25,7 +25,7 @@ soft drop above.
 
 ### [HOLD-1] Hold piece
 
-**Status:** TODO
+**Status:** DONE
 Pressing Hold swaps the current piece into a reserve slot. The held piece can be
 retrieved later (once per piece drop — can't hold twice in a row). Standard since
 Tetris Worlds 2001. Every modern Tetris has it.
@@ -42,7 +42,7 @@ Tetris Worlds 2001. Every modern Tetris has it.
 
 ### [PREV-1] Next piece queue (3 previews)
 
-**Status:** TODO
+**Status:** DONE
 Currently shows only 1 next piece. Tetris Guideline requires minimum 3.
 Seeing upcoming pieces is essential for planning on levels 5+.
 
